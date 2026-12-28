@@ -32,7 +32,7 @@ def listar(tipo: str = ""):
 def ver(id: Id):
     with cursor() as cur:
         espacio = buscar(cur, id)
-        # Los horarios ocupados no muestran quién reservó.
+        # solo las horas ocupadas, sin mostrar quién reservó
         cur.execute(
             """SELECT CAST(fecha AS CHAR) AS fecha, LEFT(hora_inicio, 5) AS hora_inicio, LEFT(hora_fin, 5) AS hora_fin
                FROM reservas r WHERE espacio_id = %s AND r.fecha >= %s ORDER BY r.fecha, r.hora_inicio""",

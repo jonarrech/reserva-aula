@@ -1,4 +1,4 @@
-// Estado global de la sesión, compartido con React Context.
+// Guarda la sesión para usarla en todas las vistas
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, guardarSesion, leerSesion } from './api';
 

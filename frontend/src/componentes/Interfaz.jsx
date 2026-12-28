@@ -1,4 +1,4 @@
-// Piezas pequeñas que se repiten en varias vistas.
+// Componentes que se repiten en varias vistas
 export function Estado({ error, cargando }) {
   if (error) return <div className="alert alert-danger" role="alert">{error}</div>;
   if (cargando) return <p className="text-secondary" role="status">Cargando…</p>;

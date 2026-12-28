@@ -1,4 +1,4 @@
-"""Pruebas de integración: API completa con MySQL."""
+# Pruebas de la API con MySQL
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -18,7 +18,7 @@ def reserva(espacio_id, **cambios):
             "hora_fin": "10:00", "asistentes": 10, **cambios}
 
 
-# Autenticación y permisos
+# Inicio de sesión y permisos
 def test_401_con_clave_incorrecta(api):
     assert api.post("/api/auth/login", json={"correo": "admin@reservaaula.test", "clave": "mala"}).status_code == 401
 
@@ -105,7 +105,7 @@ def test_409_al_eliminar_un_espacio_con_reservas(api, admin, espacio_id):
     assert api.delete(f"/api/espacios/{espacio_id}", headers=admin).status_code == 409
 
 
-# Errores generales
+# Otros errores
 def test_400_si_el_json_esta_mal_formado(api):
     r = api.post("/api/auth/login", content="{mal", headers={"Content-Type": "application/json"})
     assert r.status_code == 400

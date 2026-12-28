@@ -1,4 +1,4 @@
-"""Las pruebas usan una base aparte (reservaaula_pruebas) para no tocar tus datos."""
+# Las pruebas usan otra base de datos para no borrar las reservas
 import os
 import sys
 from pathlib import Path

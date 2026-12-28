@@ -1,4 +1,3 @@
-"""Contraseñas, tokens JWT y control de acceso."""
 import hashlib
 import hmac
 import os
@@ -33,7 +32,7 @@ def crear_token(usuario):
 
 
 def usuario_actual(credencial: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))):
-    """401: no hay una sesión válida."""
+    # 401 si no ha iniciado sesión
     if credencial is None:
         raise ErrorApi(401, "Debes iniciar sesión")
     try:
@@ -43,7 +42,7 @@ def usuario_actual(credencial: HTTPAuthorizationCredentials | None = Depends(HTT
 
 
 def solo_admin(usuario: dict = Depends(usuario_actual)):
-    """403: hay sesión, pero el rol no tiene permiso."""
+    # 403 si no es administrador
     if usuario["rol"] != "admin":
         raise ErrorApi(403, "Solo el administrador puede hacer esto")
     return usuario

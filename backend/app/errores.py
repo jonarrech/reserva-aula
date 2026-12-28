@@ -1,4 +1,4 @@
-"""Errores de la API: siempre se responden en JSON y con el código HTTP correcto."""
+# Aquí se manejan todos los errores para responder siempre en JSON
 import logging
 
 import pymysql

@@ -18,7 +18,7 @@ SELECT = """
 
 
 def buscar(cur, id, usuario):
-    """Busca la reserva y comprueba que sea del usuario (el administrador ve todas)."""
+    # Un estudiante solo puede ver sus reservas, el admin todas
     cur.execute(SELECT + "WHERE r.id = %s", (id,))
     reserva = cur.fetchone()
     if reserva is None:
@@ -29,8 +29,7 @@ def buscar(cur, id, usuario):
 
 
 def comprobar_disponibilidad(cur, datos, id_actual=0):
-    """Reglas de negocio: el espacio existe, hay cupo y el horario está libre."""
-    # FOR UPDATE bloquea el espacio para que dos personas no reserven a la vez.
+    # FOR UPDATE: bloquea el espacio mientras se guarda, si no se pueden cruzar dos reservas
     cur.execute("SELECT capacidad FROM espacios WHERE id = %s FOR UPDATE", (datos.espacio_id,))
     espacio = cur.fetchone()
     if espacio is None:

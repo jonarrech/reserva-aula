@@ -1,4 +1,4 @@
-// Hook para leer datos de la API con estados de carga y error.
+// Trae datos de la API y avisa si está cargando o si hubo un error
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 

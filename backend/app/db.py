@@ -1,4 +1,3 @@
-"""Conexión a MySQL y creación de los datos iniciales."""
 from contextlib import contextmanager
 
 import pymysql
@@ -17,7 +16,7 @@ def _abrir(base=None):
 
 @contextmanager
 def cursor():
-    """Entrega un cursor. Si todo sale bien confirma los cambios; si algo falla los deshace."""
+    # commit si todo sale bien, rollback si hay un error
     conexion = _abrir(config.DB_NAME)
     try:
         with conexion.cursor() as cur:
@@ -31,7 +30,7 @@ def cursor():
 
 
 def preparar():
-    """Crea la base, las tablas y los datos de ejemplo si todavía no existen."""
+    # Crea la base, las tablas y unos datos de ejemplo la primera vez
     sql = (config.BACKEND / "base_de_datos.sql").read_text(encoding="utf-8")
     sql = "\n".join(linea for linea in sql.splitlines() if not linea.startswith("--"))
     sql = sql.replace("EXISTS reservaaula", f"EXISTS {config.DB_NAME}").replace("USE reservaaula", f"USE {config.DB_NAME}")

@@ -1,4 +1,3 @@
-"""Punto de entrada de la API de ReservaAula."""
 import mimetypes
 from contextlib import asynccontextmanager
 
@@ -47,9 +46,9 @@ def resumen(usuario: dict = Depends(usuario_actual)):
         return cur.fetchone()
 
 
-# En el computador, el mismo servidor entrega la interfaz ya compilada.
+# Muestra la página (carpeta dist) cuando se abre en localhost
 WEB = (config.RAIZ / "frontend" / "dist").resolve()
-mimetypes.add_type("text/javascript", ".js")  # algunos equipos con Windows lo registran mal
+mimetypes.add_type("text/javascript", ".js")  # para que Windows abra bien los .js
 
 
 @app.get("/{ruta:path}", include_in_schema=False)

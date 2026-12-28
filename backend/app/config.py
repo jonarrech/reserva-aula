@@ -1,4 +1,4 @@
-"""Configuración. Cada valor puede cambiarse en el archivo backend/.env"""
+# Datos de conexión, se pueden cambiar en el archivo .env
 import json
 import os
 from pathlib import Path
@@ -19,6 +19,6 @@ JWT_SECRET = os.getenv("JWT_SECRET", "clave-solo-para-desarrollo-universitario")
 CLAVE_ADMIN = os.getenv("ADMIN_PASSWORD", "Admin123*")
 CLAVE_ESTUDIANTE = os.getenv("ESTUDIANTE_PASSWORD", "Estudiante123*")
 
-# CORS: solo el sitio publicado en Firebase puede llamar la API desde otro dominio.
+# Permite que la página de Firebase use esta API (CORS)
 _proyecto = json.loads((RAIZ / ".firebaserc").read_text(encoding="utf-8"))["projects"]["default"]
 CORS_ORIGEN = os.getenv("CORS_ORIGIN", f"https://{_proyecto}.web.app")

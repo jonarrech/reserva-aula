@@ -1,5 +1,5 @@
-// Único punto de comunicación con el backend.
-// En el computador la API está en el mismo sitio; desde Firebase se llama a la API local.
+// Todas las peticiones a la API pasan por aquí
+// En Firebase hay que llamar a la API que está en mi computador
 const BASE = window.location.hostname === 'localhost' ? '/api' : 'http://localhost:8000/api';
 
 export async function api(ruta, { metodo = 'GET', datos } = {}) {

@@ -1,4 +1,4 @@
-"""Enciende ReservaAula:  python iniciar.py"""
+# Para encender la aplicación: py iniciar.py
 import sys
 from pathlib import Path
 
@@ -9,7 +9,7 @@ try:
     import uvicorn
     from app import config, db
 except ModuleNotFoundError as error:
-    sys.exit(f"Falta instalar {error.name}. Ejecuta:  python -m pip install -r backend/requirements.txt")
+    sys.exit(f"Falta instalar {error.name}. Ejecuta:  py -m pip install -r backend/requirements.txt")
 
 if __name__ == "__main__":
     try:

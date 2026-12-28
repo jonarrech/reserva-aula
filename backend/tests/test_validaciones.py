@@ -1,4 +1,4 @@
-"""Pruebas unitarias: validaciones y contraseñas, sin servidor ni base de datos."""
+# Pruebas de las validaciones y las contraseñas
 import pytest
 from pydantic import ValidationError
 

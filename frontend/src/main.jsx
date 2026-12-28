@@ -13,7 +13,7 @@ import FormEspacio from './vistas/FormEspacio';
 import Reservas from './vistas/Reservas';
 import FormReserva from './vistas/FormReserva';
 
-// Protege las vistas que necesitan sesión. El backend vuelve a comprobar los permisos.
+// Si no ha iniciado sesión lo manda a ingresar
 function Privada({ admin, children }) {
   const { usuario, esAdmin } = useSesion();
   const { pathname, search } = useLocation();

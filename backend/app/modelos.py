@@ -1,4 +1,4 @@
-"""Datos que recibe la API. Pydantic los valida antes de llegar a las rutas."""
+# Validación de los datos que llegan a la API
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any
@@ -8,12 +8,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 TIPOS = ("Sala", "Laboratorio", "Auditorio")
 HORA = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
-MAX_ID = 2147483647  # límite de INT en MySQL
+MAX_ID = 2147483647  # máximo de un INT en MySQL
 Id = Annotated[int, Path(ge=1, le=MAX_ID)]
 
 
 def hoy_colombia():
-    """Colombia está en UTC-5 todo el año."""
+    # hora de Colombia (UTC-5)
     return datetime.now(timezone(timedelta(hours=-5))).date()
 
 

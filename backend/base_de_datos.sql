@@ -1,5 +1,4 @@
--- Base de datos de ReservaAula (MySQL / MariaDB).
--- La aplicación ejecuta este archivo al iniciar. También puedes importarlo en phpMyAdmin o Workbench.
+-- Base de datos de ReservaAula
 CREATE DATABASE IF NOT EXISTS reservaaula CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE reservaaula;
 

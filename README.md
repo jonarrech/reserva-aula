@@ -1,68 +1,85 @@
 # ReservaAula
 
-Sitio web full-stack para reservar salas, laboratorios y auditorios. Proyecto ACA de Ingeniería Web.
+Página web para reservar salas, laboratorios y auditorios de una institución educativa. La hice para la actividad ACA de la materia Ingeniería Web, en Ingeniería de Sistemas (CUN).
 
-| Capa | Tecnología |
-| --- | --- |
-| Frontend | React 19, Bootstrap 5 |
-| Backend | Python, FastAPI |
-| Base de datos | MySQL (XAMPP o MySQL Workbench) |
-| Nube | Firebase Hosting (Google Cloud) |
-| Pruebas | PyTest, Postman, Playwright |
+La idea es que nadie pueda reservar un espacio que ya está ocupado en ese horario.
 
-## Ejecutar
+- Página publicada: https://reserva-aula-5b069.web.app
 
-Requisitos: Python 3.10 o superior y MySQL encendido.
+En Firebase solo está la interfaz. La API y la base de datos corren en mi computador, por eso los datos no cargan si se abre desde otro equipo.
 
-```bash
-python -m pip install -r backend/requirements.txt   # solo la primera vez
-python iniciar.py                                    # abre http://localhost:8000
+## Qué usé
+
+- **Interfaz:** React y Bootstrap
+- **API:** Python con FastAPI
+- **Base de datos:** MySQL, con XAMPP
+- **Nube:** Firebase Hosting, en el plan gratuito
+- **Pruebas:** PyTest, Postman y Playwright
+
+## Cómo ejecutarlo
+
+Se necesita Python 3.10 o superior y tener MySQL encendido.
+
+```
+py -m pip install -r backend/requirements.txt
+py iniciar.py
 ```
 
-La base `reservaaula` se crea sola. Con XAMPP no hay que configurar nada. Si tu MySQL tiene contraseña, copia `backend/.env.example` como `backend/.env` y escríbela allí.
+Luego se abre http://localhost:8000. La base de datos `reservaaula` se crea sola la primera vez.
+
+Si MySQL tiene contraseña o usa otro puerto, hay que copiar `backend/.env.example` con el nombre `backend/.env` y cambiar los datos ahí. A mí me pasó: tenía dos MySQL encendidos y el de XAMPP estaba en el puerto 3307, no en el 3306.
+
+Usuarios para probar:
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |
 | Administrador | admin@reservaaula.test | Admin123* |
 | Estudiante | estudiante@reservaaula.test | Estudiante123* |
 
-## API
+El estudiante maneja sus propias reservas. El administrador ve todas las reservas y también puede crear, editar y eliminar espacios.
 
-Documentación interactiva (Swagger): http://localhost:8000/api/docs
+## Rutas de la API
 
-| Método | Ruta | Acceso | Respuestas |
-| --- | --- | --- | --- |
-| GET | /api/salud | Público | 200 |
-| GET | /api/resumen | Con sesión | 200, 401 |
-| POST | /api/auth/login | Público | 200, 400, 401 |
-| GET | /api/espacios | Público | 200, 400 |
-| GET | /api/espacios/{id} | Público | 200, 400, 404 |
-| POST | /api/espacios | Admin | 201, 400, 401, 403, 409 |
-| PUT | /api/espacios/{id} | Admin | 200, 400, 401, 403, 404, 409 |
-| DELETE | /api/espacios/{id} | Admin | 200, 400, 401, 403, 404, 409 |
-| GET | /api/reservas | Con sesión | 200, 401 |
-| GET | /api/reservas/{id} | Dueño o admin | 200, 400, 401, 403, 404 |
-| POST | /api/reservas | Con sesión | 201, 400, 401, 404, 409 |
-| PUT | /api/reservas/{id} | Dueño o admin | 200, 400, 401, 403, 404, 409 |
-| DELETE | /api/reservas/{id} | Dueño o admin | 200, 400, 401, 403, 404 |
+Con la aplicación encendida se pueden ver y probar en http://localhost:8000/api/docs
 
-Un fallo no previsto responde 500 sin exponer detalles internos.
+| Método | Ruta | Para qué sirve |
+| --- | --- | --- |
+| GET | /api/salud | Ver si la API y la base de datos responden |
+| GET | /api/resumen | Datos de la página de inicio |
+| POST | /api/auth/login | Iniciar sesión |
+| GET | /api/espacios | Listar los espacios |
+| GET | /api/espacios/{id} | Ver un espacio y sus horarios ocupados |
+| POST | /api/espacios | Crear un espacio (administrador) |
+| PUT | /api/espacios/{id} | Editar un espacio (administrador) |
+| DELETE | /api/espacios/{id} | Eliminar un espacio (administrador) |
+| GET | /api/reservas | Listar las reservas |
+| GET | /api/reservas/{id} | Ver una reserva |
+| POST | /api/reservas | Crear una reserva |
+| PUT | /api/reservas/{id} | Editar una reserva |
+| DELETE | /api/reservas/{id} | Eliminar una reserva |
 
 ## Pruebas
 
-- **Automatizadas:** `cd backend` y luego `python -m pytest -v`. Usan una base aparte, `reservaaula_pruebas`.
-- **Postman:** importa `pruebas/ReservaAula.postman_collection.json` y usa *Run collection* con la aplicación encendida.
-- **Interfaz (opcional):** `python -m pip install playwright`, `python -m playwright install chromium` y, con la aplicación encendida, `python pruebas/prueba_interfaz.py`.
-
-## Estructura
+PyTest (usa otra base de datos, no borra las reservas):
 
 ```
-iniciar.py   Enciende la aplicación
-backend/     API en Python, script SQL y pruebas
-frontend/    Interfaz en React (dist/ es la versión compilada)
-pruebas/     Colección de Postman y pruebas de interfaz
-docs/        Guía de entrega, diagramas y capturas
+cd backend
+py -m pytest -v
 ```
 
-Para cambiar la interfaz se necesita Node.js 22: en `frontend`, ejecuta `npm install` y luego `npm run build`.
+Postman: importar el archivo `pruebas/ReservaAula.postman_collection.json` y ejecutar toda la colección con la aplicación encendida.
 
+Interfaz, también con la aplicación encendida:
+
+```
+py -m pip install playwright
+py -m playwright install chromium
+py pruebas/prueba_interfaz.py
+```
+
+## Carpetas
+
+- `backend`: API, script de la base de datos y pruebas
+- `frontend`: interfaz en React (`dist` es la versión compilada)
+- `pruebas`: colección de Postman y pruebas de la interfaz
+- `docs/img`: diagramas y capturas
