@@ -1,0 +1,26 @@
+:root {
+  --marca: #0f5c4d;
+  --marca-oscura: #0a4338;
+  --bs-body-bg: #f5f7f6;
+  --bs-body-color: #1d2b28;
+  --bs-link-color-rgb: 15, 92, 77;
+  --bs-link-hover-color-rgb: 10, 67, 56;
+}
+.btn-primary {
+  --bs-btn-bg: var(--marca);
+  --bs-btn-border-color: var(--marca);
+  --bs-btn-hover-bg: var(--marca-oscura);
+  --bs-btn-hover-border-color: var(--marca-oscura);
+  --bs-btn-active-bg: var(--marca-oscura);
+  --bs-btn-disabled-bg: var(--marca);
+  --bs-btn-disabled-border-color: var(--marca);
+}
+.barra { background: var(--marca); }
+.barra .nav-link { color: #dbeae6; }
+.barra .nav-link.active, .barra .nav-link:hover { color: #fff; }
+.barra .nav-link.active { box-shadow: inset 0 -2px 0 #fff; }
+.card { --bs-card-bg: #fff; border-color: #dde5e2; }
+.form-control, .form-select { background-color: #fff; }
+.cifra { font-size: 2.25rem; font-weight: 700; color: var(--marca); line-height: 1.1; }
+main { max-width: 1080px; }
+h1 { font-size: 1.75rem; font-weight: 700; }
