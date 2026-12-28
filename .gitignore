@@ -5,5 +5,7 @@ __pycache__/
 .firebase/
 .env
 *.log
+capturas/
 pruebas/.postman/
+pruebas/postman/
 pruebas/ReservaAula API/

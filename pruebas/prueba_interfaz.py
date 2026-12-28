@@ -1,9 +1,4 @@
-"""Pruebas funcionales de interfaz con Playwright.
-
-Uso:  pip install playwright && playwright install chromium
-      python pruebas/prueba_interfaz.py [URL] [carpeta de capturas]
-Claves distintas a las de desarrollo: variables ADMIN_PASSWORD y ESTUDIANTE_PASSWORD.
-"""
+# Pruebas de la página con Playwright (la aplicación debe estar encendida)
 import os
 import re
 import sys

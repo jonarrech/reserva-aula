@@ -1,0 +1,791 @@
+{
+  "info": {
+    "name": "ReservaAula API",
+    "description": "Ejecuta la colección completa y en orden (Run collection) con la aplicación encendida.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Estado del servicio",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/salud",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "salud"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Base de datos conectada', () => { const r = pm.response.json(); pm.expect(r.baseDatos).to.eql('conectada'); });"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Datos nuevos en cada ejecución",
+              "pm.collectionVariables.set('sufijo', Date.now());",
+              "pm.collectionVariables.set('fecha', new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Login administrador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@reservaaula.test\",\n  \"clave\": \"{{claveAdmin}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Entrega un token', () => { const r = pm.response.json(); pm.expect(r.token).to.be.a('string'); pm.collectionVariables.set('tokenAdmin', r.token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Login estudiante",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"estudiante@reservaaula.test\",\n  \"clave\": \"{{claveEstudiante}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('El rol es estudiante', () => { const r = pm.response.json(); pm.expect(r.usuario.rol).to.eql('estudiante'); pm.collectionVariables.set('tokenEstudiante', r.token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Login con clave incorrecta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@reservaaula.test\",\n  \"clave\": \"incorrecta\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+              "pm.test('Explica el error', () => { const r = pm.response.json(); pm.expect(r.error).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Listar espacios",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/espacios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "espacios"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Devuelve una lista', () => { const r = pm.response.json(); pm.expect(r).to.be.an('array').and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Crear espacio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/espacios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "espacios"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Sala Postman {{sufijo}}\",\n  \"tipo\": \"Sala\",\n  \"capacidad\": 25,\n  \"ubicacion\": \"Bloque P, piso 1\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+              "pm.test('Devuelve el id', () => { const r = pm.response.json(); pm.expect(r.id).to.be.a('number'); pm.collectionVariables.set('espacioId', r.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Crear espacio inválido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/espacios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "espacios"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"A\",\n  \"tipo\": \"Otro\",\n  \"capacidad\": -1,\n  \"ubicacion\": \"\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+              "pm.test('Señala los campos con error', () => { const r = pm.response.json(); pm.expect(r.detalles).to.have.all.keys('nombre', 'tipo', 'capacidad', 'ubicacion'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Crear espacio como estudiante",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/espacios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "espacios"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenEstudiante}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Sala Postman {{sufijo}}\",\n  \"tipo\": \"Sala\",\n  \"capacidad\": 25,\n  \"ubicacion\": \"Bloque P, piso 1\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+              "pm.test('Explica el error', () => { const r = pm.response.json(); pm.expect(r.error).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Actualizar espacio",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/espacios/{{espacioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "espacios",
+            "{{espacioId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Sala Postman {{sufijo}}\",\n  \"tipo\": \"Sala\",\n  \"capacidad\": 30,\n  \"ubicacion\": \"Bloque P, piso 1\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Guarda la capacidad nueva', () => { const r = pm.response.json(); pm.expect(r.capacidad).to.eql(30); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Ver espacio inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/espacios/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "espacios",
+            "999999"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+              "pm.test('Explica el error', () => { const r = pm.response.json(); pm.expect(r.error).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Crear reserva",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenEstudiante}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"espacio_id\": {{espacioId}},\n  \"motivo\": \"Clase desde Postman\",\n  \"fecha\": \"{{fecha}}\",\n  \"hora_inicio\": \"08:00\",\n  \"hora_fin\": \"10:00\",\n  \"asistentes\": 15\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+              "pm.test('Relaciona la reserva con el espacio', () => { const r = pm.response.json(); pm.expect(r.espacio_id).to.eql(Number(pm.collectionVariables.get('espacioId'))); pm.collectionVariables.set('reservaId', r.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Crear reserva con horario cruzado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenEstudiante}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"espacio_id\": {{espacioId}},\n  \"motivo\": \"Clase desde Postman\",\n  \"fecha\": \"{{fecha}}\",\n  \"hora_inicio\": \"09:00\",\n  \"hora_fin\": \"11:00\",\n  \"asistentes\": 15\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+              "pm.test('Explica el error', () => { const r = pm.response.json(); pm.expect(r.error).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Listar reservas sin token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+              "pm.test('Explica el error', () => { const r = pm.response.json(); pm.expect(r.error).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Ver reserva",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenEstudiante}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Muestra el motivo', () => { const r = pm.response.json(); pm.expect(r.motivo).to.eql('Clase desde Postman'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Actualizar reserva",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenEstudiante}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"espacio_id\": {{espacioId}},\n  \"motivo\": \"Clase desde Postman\",\n  \"fecha\": \"{{fecha}}\",\n  \"hora_inicio\": \"08:00\",\n  \"hora_fin\": \"12:00\",\n  \"asistentes\": 15\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Guarda la hora nueva', () => { const r = pm.response.json(); pm.expect(r.hora_fin).to.eql('12:00'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Eliminar espacio con reservas",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/espacios/{{espacioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "espacios",
+            "{{espacioId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+              "pm.test('Explica el error', () => { const r = pm.response.json(); pm.expect(r.error).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Eliminar reserva",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservas/{{reservaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reservas",
+            "{{reservaId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenEstudiante}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. Eliminar espacio",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/espacios/{{espacioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "espacios",
+            "{{espacioId}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{tokenAdmin}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "claveAdmin",
+      "value": "Admin123*"
+    },
+    {
+      "key": "claveEstudiante",
+      "value": "Estudiante123*"
+    },
+    {
+      "key": "sufijo",
+      "value": ""
+    },
+    {
+      "key": "fecha",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenEstudiante",
+      "value": ""
+    },
+    {
+      "key": "espacioId",
+      "value": ""
+    },
+    {
+      "key": "reservaId",
+      "value": ""
+    }
+  ]
+}
