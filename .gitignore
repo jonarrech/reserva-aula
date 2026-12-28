@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+.pytest_cache/
+.venv/
+.firebase/
+.env
+*.log
+pruebas/.postman/
+pruebas/ReservaAula API/
