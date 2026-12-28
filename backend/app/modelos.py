@@ -12,9 +12,13 @@ MAX_ID = 2147483647  # máximo de un INT en MySQL
 Id = Annotated[int, Path(ge=1, le=MAX_ID)]
 
 
-def hoy_colombia():
+def ahora_colombia():
     # hora de Colombia (UTC-5)
-    return datetime.now(timezone(timedelta(hours=-5))).date()
+    return datetime.now(timezone(timedelta(hours=-5)))
+
+
+def hoy_colombia():
+    return ahora_colombia().date()
 
 
 def _texto(valor, minimo, maximo):
@@ -92,6 +96,11 @@ class Reserva(BaseModel):
     def validar_hora(cls, v, info):
         if not isinstance(v, str) or not HORA.fullmatch(v):
             raise ValueError("Debe tener el formato HH:MM")
+        # si la reserva es para hoy, la hora de inicio no puede haber pasado
+        if info.field_name == "hora_inicio":
+            ahora = ahora_colombia()
+            if info.data.get("fecha") == ahora.date() and v < ahora.strftime("%H:%M"):
+                raise ValueError("Esa hora ya pasó")
         if info.field_name == "hora_fin" and v <= info.data.get("hora_inicio", ""):
             raise ValueError("Debe ser posterior a la hora de inicio")
         return v

@@ -1,7 +1,10 @@
 # Pruebas de las validaciones y las contraseñas
+from datetime import datetime
+
 import pytest
 from pydantic import ValidationError
 
+from app import modelos
 from app.modelos import Espacio, Reserva
 from app.seguridad import cifrar, comparar
 
@@ -19,8 +22,12 @@ def test_acepta_una_reserva_correcta():
     assert Reserva(**RESERVA).motivo == "Tutoría de bases"
 
 
-def test_rechaza_una_fecha_pasada():
+def test_rechaza_una_fecha_pasada(monkeypatch):
     assert campos_con_error(Reserva, {**RESERVA, "fecha": "2020-01-01"}) == ["fecha"]
+    # mismo día a las 9:00, la reserva es desde las 8:00
+    monkeypatch.setattr(modelos, "ahora_colombia", lambda: datetime(2035, 5, 10, 9, 0))
+    assert campos_con_error(Reserva, RESERVA) == ["hora_inicio"]
+    assert Reserva(**{**RESERVA, "hora_inicio": "09:30"}).hora_inicio == "09:30"
 
 
 def test_rechaza_una_fecha_que_no_existe():
